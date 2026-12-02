@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="slate">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noctis — Baixador de Vídeos</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Noctis</h1>
+          <p class="subtitle">Download de vídeos sem login • Conforto noturno</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="theme-switch" role="group" aria-label="Modo de conforto visual">
+          <button id="themeSlateBtn" class="theme-btn active" type="button" title="Modo Ardósia Noturna (suave e neutro)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"/>
+            </svg>
+            <span>Ardósia</span>
+          </button>
+          <button id="themeAmberBtn" class="theme-btn" type="button" title="Modo Âmbar Quente (reduz luz azul à noite)">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="4"/>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+            </svg>
+            <span>Âmbar</span>
+          </button>
+        </div>
+
+        <button id="updateEngineBtn" class="ghost-pill" type="button" title="Atualizar motor yt-dlp para compatibilidade com Instagram, TikTok e Facebook">
+          <span class="status-dot" id="engineDot"></span>
+          <span id="engineLabel">yt-dlp</span>
+        </button>
+
+        <button id="logoutBtn" class="ghost-pill hidden" type="button" title="Sair da sessão">
+          <span>Sair</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Optional Outdated Warning Banner -->
+    <div id="engineBanner" class="notice-banner hidden" role="status">
+      <div class="notice-text">
+        <strong>Motor yt-dlp desatualizado</strong>
+        <span id="engineBannerMsg">Recomendamos atualizar para garantir compatibilidade com Instagram, TikTok e Facebook.</span>
+      </div>
+      <button id="bannerUpdateBtn" class="btn-soft" type="button">Atualizar agora</button>
+    </div>
+
+    <!-- Main Card -->
+    <main class="main-card">
+      <!-- Platform indicator strip -->
+      <div class="platforms-row">
+        <span class="platforms-label">Compatível sem login:</span>
+        <div class="platform-chips">
+          <span class="chip" data-platform="Instagram">Instagram</span>
+          <span class="chip" data-platform="TikTok">TikTok</span>
+          <span class="chip" data-platform="Facebook">Facebook</span>
+          <span class="chip" data-platform="YouTube">YouTube</span>
+          <span class="chip" data-platform="X / Twitter">X</span>
+        </div>
+      </div>
+
+      <!-- Step 1: URL Input -->
+      <section class="field-section">
+        <div class="section-head">
+          <label for="urlInput" class="section-label">1. Link do vídeo</label>
+          <span id="detectedBadge" class="detected-badge hidden"></span>
+        </div>
+
+        <div class="url-row">
+          <div class="input-wrap">
+            <input
+              id="urlInput"
+              type="url"
+              placeholder="Cole aqui o link do Instagram, TikTok, Facebook..."
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button id="clearUrlBtn" class="icon-inside hidden" type="button" title="Limpar link" aria-label="Limpar link">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18"></line>
+                <line x1="6" y1="6" x2="18" y2="18"></line>
+              </svg>
+            </button>
+          </div>
+          <button id="pasteBtn" class="btn-secondary" type="button" title="Colar da área de transferência">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Colar</span>
+          </button>
+          <button id="inspectBtn" class="btn-secondary" type="button" title="Ver prévia e qualidades disponíveis">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span id="inspectBtnText">Analisar</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Video Preview Card (shown after Inspect) -->
+      <section id="previewCard" class="preview-card hidden" aria-live="polite">
+        <div class="preview-thumb-wrap">
+          <img id="previewThumb" alt="Miniatura do vídeo" />
+          <span id="previewDuration" class="duration-pill hidden"></span>
+        </div>
+        <div class="preview-meta">
+          <div class="preview-top">
+            <span id="previewPlatform" class="mini-tag"></span>
+            <span id="previewMaxRes" class="mini-tag accent-tag hidden"></span>
+          </div>
+          <h2 id="previewTitle" class="preview-title"></h2>
+          <p id="previewUploader" class="preview-uploader"></p>
+        </div>
+      </section>
+
+      <!-- Step 2: Quality Picker -->
+      <section class="field-section">
+        <div class="section-head">
+          <span class="section-label">2. Qualidade do download</span>
+          <span id="qualityHint" class="section-hint">Se a resolução exata não existir, baixa a mais próxima disponível</span>
+        </div>
+
+        <div class="quality-grid" id="qualityGrid" role="radiogroup" aria-label="Qualidade do vídeo">
+          <button type="button" class="quality-card" data-quality="360">
+            <span class="q-title">360p</span>
+            <span class="q-sub">Leve</span>
+            <span class="q-meta"></span>
+          </button>
+          <button type="button" class="quality-card" data-quality="480">
+            <span class="q-title">480p</span>
+            <span class="q-sub">Padrão</span>
+            <span class="q-meta"></span>
+          </button>
+          <button type="button" class="quality-card" data-quality="720">
+            <span class="q-title">720p</span>
+            <span class="q-sub">HD</span>
+            <span class="q-meta"></span>
+          </button>
+          <button type="button" class="quality-card selected" data-quality="1080">
+            <span class="q-title">1080p</span>
+            <span class="q-sub">Full HD</span>
+            <span class="q-meta"></span>
+          </button>
+          <button type="button" class="quality-card" data-quality="1440">
+            <span class="q-title">1440p</span>
+            <span class="q-sub">2K QHD</span>
+            <span class="q-meta"></span>
+          </button>
+          <button type="button" class="quality-card" data-quality="2160">
+            <span class="q-title">4K</span>
+            <span class="q-sub">2160p Ultra</span>
+            <span class="q-meta"></span>
+          </button>
+          <button type="button" class="quality-card" data-quality="best">
+            <span class="q-title">Melhor</span>
+            <span class="q-sub">Máxima</span>
+            <span class="q-meta"></span>
+          </button>
+          <button type="button" class="quality-card" data-quality="audio">
+            <span class="q-title">MP3</span>
+            <span class="q-sub">Só áudio</span>
+            <span class="q-meta"></span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Step 3: Output Directory / Save Mode -->
+      <section class="field-section">
+        <div class="section-head">
+          <span class="section-label">3. Onde salvar o vídeo</span>
+          <div class="save-mode-switch" role="group" aria-label="Destino do download">
+            <button id="modeDeviceBtn" class="mode-pill" type="button">No meu aparelho</button>
+            <button id="modeServerBtn" class="mode-pill active" type="button">Pasta do servidor</button>
+          </div>
+        </div>
+
+        <!-- Device save mode (browser download / File System Access API) -->
+        <div id="deviceSavePanel" class="device-save-panel hidden">
+          <div class="device-save-info">
+            <strong id="deviceFolderLabel">Pasta de Downloads do navegador</strong>
+            <span id="deviceFolderHint">Ao concluir, o arquivo será baixado diretamente para o seu celular ou computador.</span>
+          </div>
+          <button id="pickDeviceDirBtn" class="btn-secondary hidden" type="button">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9">
+              <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Escolher pasta no aparelho...</span>
+          </button>
+        </div>
+
+        <!-- Server directory mode -->
+        <div id="serverSavePanel">
+          <div class="dir-row">
+            <div class="input-wrap">
+              <input
+                id="dirInput"
+                type="text"
+                placeholder="/home/usuario/Downloads"
+                spellcheck="false"
+              />
+            </div>
+            <button id="pickDirBtn" class="btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9">
+                <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
+              </svg>
+              <span>Escolher pasta...</span>
+            </button>
+          </div>
+          <div class="dir-sub-actions">
+            <button id="openDirQuickBtn" class="text-link" type="button">Abrir pasta atual</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Feedback alert -->
+      <div id="feedbackBox" class="feedback-box hidden" role="alert"></div>
+
+      <!-- Primary CTA -->
+      <div class="cta-row">
+        <button id="downloadBtn" class="btn-primary" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span id="downloadBtnText">Baixar vídeo</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- Active Downloads & History -->
+    <section class="downloads-section">
+      <div class="downloads-head">
+        <h2>Downloads</h2>
+        <button id="clearHistoryBtn" class="text-link hidden" type="button">Limpar histórico</button>
+      </div>
+      <div id="downloadsList" class="downloads-list">
+        <div class="empty-state">
+          Nenhum download ainda. Cole um link acima, escolha a qualidade e a pasta de destino.
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Execução local no servidor • Nenhum login de rede social necessário para vídeos públicos</span>
+    </footer>
+  </div>
+
+  <!-- Password Login Overlay -->
+  <div id="authGate" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="modal-card auth-card">
+      <div class="auth-head">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+          </svg>
+        </div>
+        <div>
+          <h2 id="authTitle">Noctis • Acesso protegido</h2>
+          <p class="subtitle">Digite a senha compartilhada para usar o baixador.</p>
+        </div>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <input
+          id="authPasswordInput"
+          type="password"
+          placeholder="Senha de acesso"
+          autocomplete="current-password"
+          required
+        />
+        <div id="authError" class="feedback-box error hidden" role="alert"></div>
+        <button id="authSubmitBtn" class="btn-primary" type="submit">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- In-Browser Directory Picker Modal (Mobile & Remote Friendly) -->
+  <div id="dirModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dirModalTitle">
+    <div class="modal-card dir-modal-card">
+      <div class="dir-modal-head">
+        <h2 id="dirModalTitle">Escolher pasta no servidor</h2>
+        <button id="dirModalCloseBtn" class="icon-btn" type="button" aria-label="Fechar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dir-quick-bar">
+        <button id="dirUpBtn" class="job-btn" type="button">Subir nível</button>
+        <button id="dirDownloadsBtn" class="job-btn" type="button">Downloads</button>
+        <button id="dirHomeBtn" class="job-btn" type="button">Home</button>
+      </div>
+
+      <div id="dirCurrentPath" class="dir-current-path">/</div>
+
+      <div id="dirListContainer" class="dir-list-container"></div>
+
+      <form id="newFolderForm" class="new-folder-row">
+        <input id="newFolderInput" type="text" placeholder="Nova subpasta..." autocomplete="off" />
+        <button class="btn-secondary" type="submit">Criar</button>
+      </form>
+
+      <div class="dir-modal-foot">
+        <button id="dirCancelBtn" class="btn-secondary" type="button">Cancelar</button>
+        <button id="dirSelectBtn" class="btn-primary" type="button">Usar esta pasta</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
