@@ -1,3 +1,12 @@
+---
+title: Noctis
+emoji: 🌙
+colorFrom: slate
+colorTo: yellow
+sdk: docker
+app_port: 8765
+---
+
 # Noctis — Baixador de Vídeos (Modo Noturno)
 
 Aplicação local para baixar vídeos públicos de redes sociais (**Instagram, TikTok, Facebook**, YouTube, X/Twitter e mais) **sem precisar fazer login**, escolhendo a qualidade e a pasta de destino, com cores planejadas para máximo conforto visual à noite.

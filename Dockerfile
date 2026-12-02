@@ -9,9 +9,10 @@ WORKDIR /app
 COPY server.py start.sh README.md /app/
 COPY static /app/static
 
-RUN mkdir -p /app/bin /app/data \
+RUN mkdir -p /app/bin /app/data /app/downloads \
     && curl -fsSL https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_linux -o /app/bin/yt-dlp \
-    && chmod +x /app/bin/yt-dlp
+    && chmod +x /app/bin/yt-dlp \
+    && chmod -R a+rwx /app/bin /app/data /app/downloads
 
 ENV NOCTIS_HOST=0.0.0.0
 
