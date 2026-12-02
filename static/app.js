@@ -1,12 +1,15 @@
 (() => {
   const isRemoteSession = !["127.0.0.1", "localhost", "::1"].includes(window.location.hostname);
+  const isMobileDevice =
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) ||
+    (window.matchMedia && window.matchMedia("(max-width: 640px)").matches && navigator.maxTouchPoints > 0);
   const supportsDeviceDirPicker = typeof window.showDirectoryPicker === "function";
 
   const state = {
     quality: "1080",
     theme: "slate",
     outputDir: "",
-    saveMode: isRemoteSession ? "device" : "server",
+    saveMode: isRemoteSession || isMobileDevice ? "device" : "server",
     deviceDirHandle: null,
     pendingDeviceJobs: new Set(),
     authRequired: false,
@@ -209,10 +212,12 @@
   }
 
   function applySaveMode(mode) {
-    state.saveMode = mode === "device" ? "device" : "server";
+    const effectiveMode = isMobileDevice ? "device" : mode === "device" ? "device" : "server";
+    state.saveMode = effectiveMode;
     const isDevice = state.saveMode === "device";
     modeDeviceBtn.classList.toggle("active", isDevice);
     modeServerBtn.classList.toggle("active", !isDevice);
+    modeServerBtn.classList.toggle("hidden", isMobileDevice);
     deviceSavePanel.classList.toggle("hidden", !isDevice);
     serverSavePanel.classList.toggle("hidden", isDevice);
     openDirQuickBtn.classList.toggle("hidden", isRemoteSession);
