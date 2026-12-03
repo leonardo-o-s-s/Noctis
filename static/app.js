@@ -167,23 +167,9 @@
   }
 
   function renderEngineStatus(ytdlp) {
-    if (!ytdlp || !ytdlp.available) {
-      engineDot.className = "status-dot warn";
-      engineLabel.textContent = "yt-dlp ausente";
-      engineBanner.classList.remove("hidden");
-      engineBannerMsg.textContent = "Clique em atualizar para baixar o motor yt-dlp oficial automaticamente.";
-      return;
-    }
-
-    engineLabel.textContent = `yt-dlp ${ytdlp.version}`;
-    if (ytdlp.outdated) {
-      engineDot.className = "status-dot warn";
-      engineBanner.classList.remove("hidden");
-      engineBannerMsg.textContent = `Versão atual (${ytdlp.version}) está antiga. Atualize para garantir downloads do Instagram, TikTok e Facebook.`;
-    } else {
-      engineDot.className = "status-dot ok";
-      engineBanner.classList.add("hidden");
-    }
+    // Keep yt-dlp status pill/banner hidden from the UI
+    updateEngineBtn.classList.add("hidden");
+    engineBanner.classList.add("hidden");
   }
 
   function showAuthGate(msg = "") {
