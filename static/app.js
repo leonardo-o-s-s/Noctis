@@ -72,6 +72,9 @@
   const authGate = document.getElementById("authGate");
   const authForm = document.getElementById("authForm");
   const authPasswordInput = document.getElementById("authPasswordInput");
+  const toggleAuthPwBtn = document.getElementById("toggleAuthPwBtn");
+  const eyeOpenIcon = document.getElementById("eyeOpenIcon");
+  const eyeClosedIcon = document.getElementById("eyeClosedIcon");
   const authError = document.getElementById("authError");
   const authSubmitBtn = document.getElementById("authSubmitBtn");
 
@@ -194,10 +197,20 @@
     setTimeout(() => authPasswordInput.focus(), 50);
   }
 
+  function setPasswordVisible(visible) {
+    authPasswordInput.type = visible ? "text" : "password";
+    eyeOpenIcon.classList.toggle("hidden", visible);
+    eyeClosedIcon.classList.toggle("hidden", !visible);
+    toggleAuthPwBtn.setAttribute("aria-pressed", visible ? "true" : "false");
+    toggleAuthPwBtn.setAttribute("aria-label", visible ? "Ocultar senha" : "Mostrar senha");
+    toggleAuthPwBtn.title = visible ? "Ocultar senha" : "Mostrar senha";
+  }
+
   function hideAuthGate() {
     authGate.classList.add("hidden");
     authError.classList.add("hidden");
     authPasswordInput.value = "";
+    setPasswordVisible(false);
   }
 
   async function apiFetch(url, options = {}) {
@@ -812,6 +825,12 @@
   });
 
   // Auth listeners
+  toggleAuthPwBtn.addEventListener("click", () => {
+    const isCurrentlyVisible = authPasswordInput.type === "text";
+    setPasswordVisible(!isCurrentlyVisible);
+    authPasswordInput.focus();
+  });
+
   authForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const password = authPasswordInput.value;

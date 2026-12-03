@@ -912,6 +912,10 @@ button:disabled {
   outline: none;
 }
 
+.auth-form .input-wrap input {
+  padding-right: 40px;
+}
+
 .auth-form input:focus,
 .new-folder-row input:focus {
   border-color: var(--border-focus);
